@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PROJECT 75">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>PROJECT 75 | HYROX NOIDA</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#1b1b1b;--panel2:#242424;--muted:#aaa;--red:#ef4444;--line:#333;--white:#f7f7f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom));max-width:760px;margin-inline:auto}
+header{padding:18px 2px 14px;display:flex;justify-content:space-between;align-items:center}h1{font-size:23px;letter-spacing:2px;margin:0;font-weight:900}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}.sub{color:var(--muted);font-size:11px;letter-spacing:1.5px;margin-top:5px}.pill{border:1px solid #6b2525;color:#ff7777;border-radius:99px;padding:6px 10px;font-size:10px;font-weight:800;letter-spacing:1px}
+.hero{background:linear-gradient(135deg,#292020,#171717 65%);border:1px solid #492626;border-radius:20px;padding:20px;margin:8px 0 14px}.goal{font-size:43px;font-weight:950;letter-spacing:-2px;margin:4px 0}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.stat b{font-size:23px;display:block}.stat span{font-size:11px;color:var(--muted)}
+nav{display:flex;gap:8px;overflow:auto;margin:14px 0;padding-bottom:4px}nav button,.btn{background:var(--panel2);border:1px solid var(--line);color:var(--white);padding:10px 13px;border-radius:11px;font-weight:700;white-space:nowrap}nav button.active,.btn.primary{background:var(--red);border-color:var(--red);color:white}
+section{margin:14px 0}.daylist{display:grid;grid-template-columns:repeat(7,minmax(42px,1fr));gap:6px}.day{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 2px;text-align:center;color:var(--white);font-size:12px}.day.selected{border:2px solid var(--red);padding:8px 1px}.day.done{background:#26352a;border-color:#47734e}.day small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.exercise{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}.exercise input{width:20px;height:20px;accent-color:var(--red);margin:1px 0 0}.exercise label{flex:1;line-height:1.35}.exercise small{display:block;color:var(--muted);margin-top:4px;font-size:12px}
+input,select,textarea{width:100%;background:#111;border:1px solid #444;color:white;border-radius:10px;padding:11px;font:inherit;margin-top:5px}label.field{display:block;color:#ccc;font-size:12px;margin:12px 0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.progress{height:9px;background:#333;border-radius:20px;overflow:hidden}.progress div{height:100%;background:var(--red);width:0}.btn{cursor:pointer}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.note{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none}.tabpane{display:none}.tabpane.active{display:block}.footer{text-align:center;color:#777;font-size:11px;padding:24px 0}
+</style>
+</head>
+<body>
+<header><div><h1>PROJECT 75</h1><div class="sub">HYROX NOIDA · WOMEN'S OPEN</div></div><span class="pill">RACE MODE</span></header>
+<div class="hero">
+ <div class="sub">THE TARGET</div><div class="goal">SUB-75</div>
+ <div class="muted">Race day · 17 January 2027</div>
+ <div class="stats">
+  <div class="stat"><b id="daysLeft">—</b><span>DAYS TO RACE</span></div>
+  <div class="stat"><b id="doneCount">0</b><span>SESSIONS DONE</span></div>
+  <div class="stat"><b id="percent">0%</b><span>PLAN COMPLETE</span></div>
+ </div>
+ <div class="progress"><div id="bar"></div></div>
+</div>
+<nav>
+ <button class="active" data-tab="training">Training</button><button data-tab="running">Running log</button><button data-tab="recovery">Recovery</button><button data-tab="stats">Progress</button>
+</nav>
+<div id="training" class="tabpane active">
+ <section class="card"><h2>Training calendar</h2><div class="daylist" id="calendar"></div><p class="note">Select a date to view its session. Tick exercises as you complete them.</p></section>
+ <section class="card"><div class="sub" id="dateLabel">MON · 4 JAN</div><h2 id="workoutTitle">Running intervals</h2><p class="note" id="workoutFocus"></p><div id="exerciseList"></div><div class="actions"><button class="btn primary" id="saveWorkout">Save workout</button><button class="btn" id="resetWorkout">Reset checks</button></div></section>
+ <p class="note">Training note: this is a short race-preparation block, not a way to build months of fitness in days. Keep hard efforts controlled, take recovery seriously, and stop for concerning symptoms.</p>
+</div>
+<div id="running" class="tabpane">
+ <section class="card"><h2>Running log</h2><div class="grid2">
+ <label class="field">Date<input type="date" id="runDate"></label><label class="field">Distance (km)<input type="number" id="runDistance" min="0" step=".1" placeholder="e.g. 3.5"></label>
+ <label class="field">Time (minutes)<input type="number" id="runTime" min="0" step=".1" placeholder="e.g. 24"></label><label class="field">Effort (1–10)<input type="number" id="runEffort" min="1" max="10" placeholder="e.g. 6"></label>
+ </div><label class="field">Notes<textarea id="runNotes" rows="2" placeholder="How did the run feel?"></textarea></label><button class="btn primary" id="addRun">Add run</button></section>
+ <section class="card"><h3>Recent runs</h3><div id="runHistory" class="note">No runs logged yet.</div></section>
+</div>
+<div id="recovery" class="tabpane">
+ <section class="card"><h2>Daily recovery check-in</h2><label class="field">Date<input type="date" id="recDate"></label>
+ <div class="grid2"><label class="field">Sleep (hours)<input type="number" id="sleep" min="0" max="24" step=".5" placeholder="e.g. 8"></label><label class="field">Energy (1–5)<select id="energy"><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+ <label class="field">Soreness (1–5)<select id="soreness"><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label class="field">Mood<select id="mood"><option value="">Select</option><option>Great</option><option>Okay</option><option>Tired</option><option>Stressed</option></select></label></div>
+ <label class="field">Notes<textarea id="recNotes" rows="2" placeholder="Anything worth tracking?"></textarea></label><button class="btn primary" id="saveRecovery">Save check-in</button></section>
+ <section class="card"><h3>Latest check-in</h3><div id="recHistory" class="note">No check-ins yet.</div></section>
+</div>
+<div id="stats" class="tabpane">
+ <section class="card"><h2>Your progress</h2><div class="stats"><div class="stat"><b id="totalRuns">0</b><span>RUNS LOGGED</span></div><div class="stat"><b id="totalKm">0</b><span>TOTAL KM</span></div><div class="stat"><b id="recoveryCount">0</b><span>CHECK-INS</span></div></div><h3>Workout completion</h3><div class="progress"><div id="bar2"></div></div><p class="note" id="completionText">0 of 13 sessions completed.</p><div class="actions"><button class="btn" id="exportData">Export my data</button><button class="btn" id="clearData">Clear all data</button></div><p class="note">Your logs are stored locally in this browser on this device. Export a backup occasionally. Clearing Safari website data or changing browsers may erase them.</p></section>
+</div>
+<div class="footer">PROJECT 75 · Built for your Noida race journey</div>
+<script>
+const workouts=[
+["Mon 4 Jan","Running intervals","Build controlled running speed.",["Warm up · 8–10 min","4 × 500 m controlled hard running · 2 min walk recovery","3 × 20 sec relaxed strides","Easy cooldown + mobility"]],
+["Tue 5 Jan","Sled technique + stations","Learn smooth movement; use manageable loads.",["Sled push · 4 × 12.5 m","Sled pull · 4 × 12.5 m","SkiErg · 3 × 300 m","Farmer's carry · 3 × 40 m","Wall balls · 3 × 10"]],
+["Wed 6 Jan","Easy endurance","Conversational pace; finish feeling fresh.",["Easy continuous run · 3–3.5 km (only if comfortable)","Mobility · 10 min","Light core work"]],
+["Thu 7 Jan","Strength maintenance","No max lifts; leave repetitions in reserve.",["Back squat · 3 × 6 moderate","Romanian deadlift · 3 × 8 moderate","Reverse lunges · 2 × 10","Row · 3 × 400 m controlled","Burpee broad jumps · 3 × 5"]],
+["Fri 8 Jan","Active recovery","Keep it easy.",["Easy walk or cycle · 20–25 min","Hip, thoracic and shoulder mobility"]],
+["Sat 9 Jan","Compromised running","Controlled effort; practise running after stations.",["3 rounds: 800 m run","250 m SkiErg","Sled push · 10 m","250 m row","Farmer's carry · 20 m"]],
+["Sun 10 Jan","Complete rest","Recovery is training too.",["Rest","Optional gentle walk if desired"]],
+["Mon 11 Jan","Running intervals","Repeat controlled efforts; no all-out test.",["Warm up · 10 min","3 × 800 m controlled running · 2–3 min recovery","Cooldown + mobility"]],
+["Tue 12 Jan","Short HYROX combination","Keep total work modest; stop well before exhaustion.",["500 m easy run","500 m SkiErg","Light sled push + pull","500 m row","Short walking lunges","2 × 10 relaxed wall balls"]],
+["Wed 13 Jan","Easy run + mobility","Easy conversational effort.",["Easy run · 20–25 min","Mobility · 10 min"]],
+["Thu 14 Jan","Race sharpener","Finish feeling springy, not tired.",["Easy run · 15 min","2 × 10 wall balls","Light sled technique","3 × 15 sec relaxed strides"]],
+["Fri 15 Jan","Complete rest","Prioritise sleep, hydration and familiar meals.",["Rest","Prepare race kit"]],
+["Sat 16 Jan","Shakeout","Very easy; stop if tired.",["Easy jog or walk · 10–15 min","Gentle mobility","Prepare race kit + travel"]],
+];
+const KEY="project75_v1";
+let data=JSON.parse(localStorage.getItem(KEY)||'{"checks":{},"runs":[],"recovery":[]}');
+let selected=0;
+const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+const $=id=>document.getElementById(id);
+function render(){
+ const now=new Date();const race=new Date("2027-01-17T00:00:00");$("daysLeft").textContent=Math.max(0,Math.ceil((race-now)/86400000));
+ const done=workouts.filter((w,i)=>data.checks[i]&&data.checks[i].every(Boolean)).length;
+ const pct=Math.round(done/workouts.length*100);$("doneCount").textContent=done;$("percent").textContent=pct+"%";$("bar").style.width=pct+"%";$("bar2").style.width=pct+"%";$("completionText").textContent=done+" of "+workouts.length+" sessions completed.";
+ $("calendar").innerHTML=workouts.map((w,i)=>`<button class="day ${i===selected?'selected':''} ${data.checks[i]?.length===w[3].length&&data.checks[i].every(Boolean)?'done':''}" data-day="${i}">${i+4}<small>${w[0].split(" ")[0]}</small></button>`).join("");
+ document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{selected=+b.dataset.day;renderWorkout();renderCalendar()});
+ renderWorkout();renderCalendar();
+ $("totalRuns").textContent=data.runs.length;$("totalKm").textContent=data.runs.reduce((s,r)=>s+(+r.distance||0),0).toFixed(1);$("recoveryCount").textContent=data.recovery.length;
+ $("runHistory").innerHTML=data.runs.length?data.runs.slice().reverse().map(r=>`<p><b>${r.date}</b> · ${r.distance} km · ${r.time||"—"} min · effort ${r.effort||"—"}/10<br>${esc(r.notes||"")}</p>`).join(""):"No runs logged yet.";
+ $("recHistory").innerHTML=data.recovery.length?`<p>${data.recovery[data.recovery.length-1].date} · Sleep ${data.recovery[data.recovery.length-1].sleep||"—"} h · Energy ${data.recovery[data.recovery.length-1].energy||"—"}/5 · Soreness ${data.recovery[data.recovery.length-1].soreness||"—"}/5</p>`:"No check-ins yet.";
+}
+function renderCalendar(){document.querySelectorAll("[data-day]").forEach(b=>{b.classList.toggle("selected",+b.dataset.day===selected);b.classList.toggle("done",!!(data.checks[+b.dataset.day]?.length===workouts[+b.dataset.day][3].length&&data.checks[+b.dataset.day].every(Boolean)))})}
+function renderWorkout(){const w=workouts[selected],checks=data.checks[selected]||[];$("dateLabel").textContent=w[0].toUpperCase();$("workoutTitle").textContent=w[1];$("workoutFocus").textContent=w[2];$("exerciseList").innerHTML=w[3].map((x,i)=>`<div class="exercise"><input type="checkbox" id="ex${i}" ${checks[i]?"checked":""}><label for="ex${i}">${esc(x)}</label></div>`).join("");$("exerciseList").querySelectorAll("input").forEach((el,i)=>el.onchange=()=>{let a=data.checks[selected]||[];a[i]=el.checked;data.checks[selected]=a;save();render()})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("saveWorkout").onclick=()=>{save();alert("Workout progress saved on this device.")};
+$("resetWorkout").onclick=()=>{data.checks[selected]=[];save();render()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tabpane").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab))});
+const today=new Date().toISOString().slice(0,10);$("runDate").value=today;$("recDate").value=today;
+$("addRun").onclick=()=>{if(!$("runDistance").value){alert("Please enter a distance.");return}data.runs.push({date:$("runDate").value,distance:$("runDistance").value,time:$("runTime").value,effort:$("runEffort").value,notes:$("runNotes").value});save();["runDistance","runTime","runEffort","runNotes"].forEach(id=>$(id).value="");render();alert("Run saved.")};
+$("saveRecovery").onclick=()=>{data.recovery.push({date:$("recDate").value,sleep:$("sleep").value,energy:$("energy").value,soreness:$("soreness").value,mood:$("mood").value,notes:$("recNotes").value});save();render();alert("Recovery check-in saved.")};
+$("exportData").onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="project75-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("clearData").onclick=()=>{if(confirm("Delete all Project 75 logs from this device? This cannot be undone.")){data={checks:{},runs:[],recovery:[]};save();render()}};
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+render();
+</script>
+</body></html>
